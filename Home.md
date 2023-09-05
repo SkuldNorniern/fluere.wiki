@@ -16,7 +16,7 @@ Welcome to the official wiki of Fluere, a powerful and versatile tool designed f
 
 ### Installation
 
-Before you begin using Fluere, ensure that you have the necessary prerequisites installed on your system. Follow our [Installation Guide] for step-by-step instructions to get Fluere up and running.
+Before you begin using Fluere, ensure that you have the necessary prerequisites installed on your system. Follow our [Installation Guide](Installation) for step-by-step instructions to get Fluere up and running.
 
 ### Usage
 
