@@ -20,7 +20,7 @@ Before you begin using Fluere, ensure that you have the necessary prerequisites 
 
 ### Usage
 
-Fluere is equipped with a variety of features that cater to different network monitoring and analysis needs. Visit our [Usage Guide] to learn how to utilize Fluere to its fullest potential, including examples of common use cases and explanations of command-line arguments.
+Fluere is equipped with a variety of features that cater to different network monitoring and analysis needs. Visit our [Usage Guide] to learn how to utilize Fluere to its fullest potential, and also check out the [FluereFlow Format](Format) page to learn about the fields that are provided! including examples of common use cases and explanations of command-line arguments.
 
 ## Community and Contributions
 
