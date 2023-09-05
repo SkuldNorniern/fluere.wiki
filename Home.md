@@ -32,4 +32,4 @@ If you encounter any issues or have questions about Fluere, feel free to reach o
 
 ## License
 
-Fluere is licensed under the Apache-2.0 license. For more details, please refer to the [License](License-Link) page.
+Fluere is licensed under the Apache-2.0 license. For more details, please refer to the [License](LICENSE) page.
