@@ -1,91 +1,107 @@
-# What is a FluereFlow
-FluereFlow represents a record of a network communication or transaction between two IP addresses that is inspired by the Cisco NetFlow format. 
-Each instance of `FluereRecord` contains detailed information about a specific network transaction, including details about the source and destination, various counters related to the type and quantity of packets exchanged, and other metadata concerning the transaction.
+# Understanding FluereFlow
 
-#### Fields
+FluereFlow serves as a detailed record of network communications or transactions occurring between two IP addresses. It draws inspiration from the Cisco NetFlow format, encapsulating comprehensive data about individual network transactions, including specifics about the source and destination, various counters pertaining to the type and quantity of packets exchanged, and other pertinent metadata.
+
+## Structure of a FluereRecord
+
+Each `FluereRecord` instance encapsulates detailed information about a specific network transaction. Here are the fields that constitute a `FluereRecord`:
+
+### Core Fields
 
 1. **`source: IpAddr`**
-   - **Description**: The IP address where the communication originates.
-   - **Type**: `IpAddr` (IP Address either IPv4 or IPv6).
+   - **Description**: Originating IP address of the communication.
+   - **Type**: IP Address (supports both IPv4 and IPv6).
 
 2. **`destination: IpAddr`**
-   - **Description**: The IP address where the communication is intended to reach.
-   - **Type**: `IpAddr` (IP Address either IPv4 or IPv6).
+   - **Description**: Target IP address where the communication is directed.
+   - **Type**: IP Address (supports both IPv4 and IPv6).
 
 3. **`d_pkts: u32`**
-   - **Description**: The total number of packets sent during the communication.
-   - **Type**: `u32` (32-bit unsigned integer).
+   - **Description**: Cumulative number of packets transmitted during the communication.
+   - **Type**: 32-bit unsigned integer.
 
 4. **`d_octets: usize`**
-   - **Description**: The total number of octets (bytes) transferred during the communication.
-   - **Type**: `usize` (unsigned size type, usually used for indexing and counting).
+   - **Description**: Aggregate number of octets (bytes) transferred throughout the communication.
+   - **Type**: Unsigned size type (commonly used for indexing and counting).
+
+### Timestamp Fields
 
 5. **`first: u64`**
-   - **Description**: The timestamp of the first packet in the communication (perhaps in microseconds since the epoch).
-   - **Type**: `u64` (64-bit unsigned integer).
+   - **Description**: Timestamp marking the initiation of the communication (usually denoted in microseconds since the epoch).
+   - **Type**: 64-bit unsigned integer.
 
 6. **`last: u64`**
-   - **Description**: The timestamp of the last packet in the communication (perhaps in microseconds since the epoch).
-   - **Type**: `u64` (64-bit unsigned integer).
+   - **Description**: Timestamp marking the conclusion of the communication (usually denoted in microseconds since the epoch).
+   - **Type**: 64-bit unsigned integer.
+
+### Communication Details
 
 7. **`src_port: u16`**
-   - **Description**: The source port used in the communication.
-   - **Type**: `u16` (16-bit unsigned integer).
+   - **Description**: Source port utilized during the communication.
+   - **Type**: 16-bit unsigned integer.
 
 8. **`dst_port: u16`**
-   - **Description**: The destination port used in the communication.
-   - **Type**: `u16` (16-bit unsigned integer).
+   - **Description**: Destination port utilized during the communication.
+   - **Type**: 16-bit unsigned integer.
+
+### Packet Details
 
 9. **`min_pkt: u32`**
-   - **Description**: The size of the smallest packet transmitted during the communication.
-   - **Type**: `u32` (32-bit unsigned integer).
+   - **Description**: Size of the smallest packet transmitted in the communication.
+   - **Type**: 32-bit unsigned integer.
 
 10. **`max_pkt: u32`**
-    - **Description**: The size of the largest packet transmitted during the communication.
-    - **Type**: `u32` (32-bit unsigned integer).
+    - **Description**: Size of the largest packet transmitted in the communication.
+    - **Type**: 32-bit unsigned integer.
+
+### TTL (Time-to-Live) Fields
 
 11. **`min_ttl: u8`**
-    - **Description**: The minimum time-to-live (TTL) value observed among the packets.
-    - **Type**: `u8` (8-bit unsigned integer).
+    - **Description**: Minimum TTL value observed across the packets.
+    - **Type**: 8-bit unsigned integer.
 
 12. **`max_ttl: u8`**
-    - **Description**: The maximum time-to-live (TTL) value observed among the packets.
-    - **Type**: `u8` (8-bit unsigned integer).
+    - **Description**: Maximum TTL value observed across the packets.
+    - **Type**: 8-bit unsigned integer.
+
+### Traffic Details
 
 13. **`in_pkts: u32`**
-    - **Description**: The number of incoming packets.
-    - **Type**: `u32` (32-bit unsigned integer).
+    - **Description**: Count of incoming packets.
+    - **Type**: 32-bit unsigned integer.
 
 14. **`out_pkts: u32`**
-    - **Description**: The number of outgoing packets.
-    - **Type**: `u32` (32-bit unsigned integer).
+    - **Description**: Count of outgoing packets.
+    - **Type**: 32-bit unsigned integer.
 
 15. **`in_bytes: usize`**
-    - **Description**: The total number of incoming bytes.
-    - **Type**: `usize` (unsigned size type).
+    - **Description**: Total volume of incoming bytes.
+    - **Type**: Unsigned size type.
 
 16. **`out_bytes: usize`**
-    - **Description**: The total number of outgoing bytes.
-    - **Type**: `usize` (unsigned size type).
+    - **Description**: Total volume of outgoing bytes.
+    - **Type**: Unsigned size type.
+
+### TCP Flags Counters
 
 The following fields represent counters for specific TCP flags encountered during the communication. All of them are of type `u32` (32-bit unsigned integer):
 
-17. **`fin_cnt: u32`**: The number of packets with the FIN flag set.
-18. **`syn_cnt: u32`**: The number of packets with the SYN flag set.
-19. **`rst_cnt: u32`**: The number of packets with the RST flag set.
-20. **`psh_cnt: u32`**: The number of packets with the PSH flag set.
-21. **`ack_cnt: u32`**: The number of packets with the ACK flag set.
-22. **`urg_cnt: u32`**: The number of packets with the URG flag set.
-23. **`ece_cnt: u32`**: The number of packets with the ECE flag set.
-24. **`cwr_cnt: u32`**: The number of packets with the CWR flag set.
-25. **`ns_cnt: u32`**: The number of packets with the NS flag set. (Deprecated by `RFC 3540` moved to Historic state)
+- **`fin_cnt: u32`**: FIN flag counter.
+- **`syn_cnt: u32`**: SYN flag counter.
+- **`rst_cnt: u32`**: RST flag counter.
+- **`psh_cnt: u32`**: PSH flag counter.
+- **`ack_cnt: u32`**: ACK flag counter.
+- **`urg_cnt: u32`**: URG flag counter.
+- **`ece_cnt: u32`**: ECE flag counter.
+- **`cwr_cnt: u32`**: CWR flag counter.
+- **`ns_cnt: u32`**: NS flag counter (Deprecated as per `RFC 3540`, moved to Historic state).
 
-Finally, we have two fields representing the protocol and the type of service of the communication:
+### Protocol and Service Type
 
 26. **`prot: u8`**
-    - **Description**: The protocol number representing the communication protocol (e.g., TCP, UDP).
-    - **Type**: `u8` (8-bit unsigned integer).
+    - **Description**: Protocol number denoting the communication protocol (e.g., TCP, UDP).
+    - **Type**: 8-bit unsigned integer.
 
 27. **`tos: u8`**
-    - **Description**: The type of service value for the communication, typically used for QoS (Quality of Service) classification.
-    - **Type**: `u8` (8-bit unsigned integer).
+    - **Description**: Type of service value, typically utilized for QoS (Quality of Service) classification.
+    - **Type**: 8-bit unsigned integer.
