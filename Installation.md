@@ -1,9 +1,41 @@
-# Installing on Windows
-- Prerequisites: Install `npcap` in `winpcap` compatible mode`
+# Installation Guide
 
-- Install using `cargo install fluere` or go to the Release page and download the setup file.
+This guide provides step-by-step instructions on how to install Fluere on different operating systems. Before you begin the installation process, ensure that you have met all the prerequisites.
 
-# Installing on MacOS and Linux
-- Prerequisites: Install `libpcap` 
+## Windows
 
-- Install using `cargo install fluere` or go to the release page and download the file that are compatible for your distro
+### Prerequisites
+- Ensure that you have [Rust](https://www.rust-lang.org/tools/install) installed on your system.
+- Install [`npcap`](https://nmap.org/npcap/) in `winpcap` compatible mode. You can find the installation instructions on the official [npcap website](https://nmap.org/npcap/).
+
+### Installation Methods
+
+1. **Using Cargo**:
+   Open your command prompt and run the following command:
+   ```sh
+   cargo install fluere
+   ```
+   
+2. **Using Setup File**:
+   - Visit the [Releases page](https://github.com/SkuldNorniern/fluere/releases) on the project's GitHub repository.
+   - Download the latest setup file for Windows.
+   - Follow the on-screen instructions to complete the installation.
+
+## MacOS and Linux
+
+### Prerequisites
+- Ensure that you have [Rust](https://www.rust-lang.org/tools/install) installed on your system.
+- Install [`libpcap`](https://www.tcpdump.org/) library. You can find the installation instructions for different distributions on the official [libpcap website](https://www.tcpdump.org/).
+
+### Installation Methods
+
+1. **Using Cargo**:
+   Open your terminal and run the following command:
+   ```sh
+   cargo install fluere
+   ```
+
+2. **Using Release Files**:
+   - Visit the [Releases page](https://github.com/SkuldNorniern/fluere/releases) on the project's GitHub repository.
+   - Download the latest release file compatible with your operating system and distribution.
+   - Follow the installation instructions provided on the release page to complete the installation.
