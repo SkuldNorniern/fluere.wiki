@@ -10,7 +10,7 @@ Here is an example of how to configure plugins in the `fluere.toml` file:
 
 ```toml
 [plugins]
-"SkuldNorniern/plugin.fluere" = { enabled = false, path = "/home/user/dir/plugin.fluere/init.lua", extra_arguments = { "api_key" = "-", "app_key" = "-"}}
+"SkuldNorniern/plugin.fluere" = { enabled = false, path = "/home/user/dir/plugin.fluere", extra_arguments = { "api_key" = "-", "app_key" = "-"}}
 "SkuldNorniern/reportgen.fluere" = { enabled = true }
 ```
 
