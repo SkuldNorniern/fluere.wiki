@@ -56,6 +56,9 @@ In this structure:
 5. **Testing**: Test your plugin thoroughly to ensure it works correctly with Fluere.
 6. **Deployment**: Deploy your plugin to GitHub or another accessible location, and update the `fluere.toml` file to include your plugin configuration.
 
+## Official Plugins
+- [SkuldNorniern/reportgen.fluere](https://github.com/SkuldNorniern/reportgen.fluere) : Generate Detailed Connection Info Live, (at a .txt file)
+
 ## Conclusion
 
 Plugins are a powerful way to extend the functionality of Fluere, allowing for customized network monitoring and analysis solutions. Whether you are using existing plugins or developing your own, the plugin system provides a flexible framework to enhance Fluere's capabilities.
