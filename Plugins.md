@@ -1,5 +1,7 @@
 # Working with Fluere Plugins 
-Currently Beta! Use it with Caution
+**Currently Beta! Use it with Caution**
+***
+
 
 Fluere offers a plugin system that allows users to extend its functionality according to their specific needs. This guide will walk you through how to use existing plugins and develop new ones for Fluere.
 
