@@ -60,7 +60,8 @@ In this structure:
 6. **Deployment**: Deploy your plugin to GitHub or another accessible location, and update the `fluere.toml` file to include your plugin configuration.
 
 ## Official Plugins
-- [SkuldNorniern/reportgen.fluere](https://github.com/SkuldNorniern/reportgen.fluere) : Generate Detailed Connection Info Live, (at a .txt file)
+- [SkuldNorniern/reportgen.fluere](https://github.com/SkuldNorniern/reportgen.fluere): Generate Detailed Connection Info Live, (at a .txt file)
+- [SkuldNorniern/datadog.fluere](https://github.com/SkuldNorniern/datadog.fluere): Official datadog metrics plugin,  
 
 ## Conclusion
 
