@@ -55,7 +55,7 @@ This guide provides step-by-step instructions on how to install Fluere on differ
    ```
 
 2. **Using brew**:
-  ```sh
-  brew tap SkuldNorniern/fluere
-  brew install fluere
-  ```
+    ```sh
+    brew tap SkuldNorniern/fluere
+    brew install fluere
+    ```
