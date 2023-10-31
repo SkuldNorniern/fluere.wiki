@@ -21,7 +21,7 @@ This guide provides step-by-step instructions on how to install Fluere on differ
    - Download the latest setup file for Windows.
    - Follow the on-screen instructions to complete the installation.
 
-## MacOS and Linux
+## Linux
 
 ### Prerequisites
 - Ensure that you have [Rust](https://www.rust-lang.org/tools/install) installed on your system.
@@ -39,3 +39,23 @@ This guide provides step-by-step instructions on how to install Fluere on differ
    - Visit the [Releases page](https://github.com/SkuldNorniern/fluere/releases) on the project's GitHub repository.
    - Download the latest release file compatible with your operating system and distribution.
    - Follow the installation instructions provided on the release page to complete the installation.
+
+
+## MacOS
+### Prerequisites
+- Ensure that you have [Rust](https://www.rust-lang.org/tools/install) installed on your system. 
+- OR [homebrew](https://brew.sh/) Installed on your system. 
+
+### Installation Methods
+
+1. **Using Cargo**:
+   Open your terminal and run the following command:
+   ```sh
+   cargo install fluere
+   ```
+
+2. **Using brew**:
+  ```sh
+  brew tap SkuldNorniern/fluere
+  brew install fluere
+  ```
