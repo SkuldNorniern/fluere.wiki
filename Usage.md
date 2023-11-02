@@ -6,7 +6,7 @@ Fluere is designed to be a versatile tool for network monitoring and analysis, o
 
 Fluere supports several capture modes, each designed to facilitate different aspects of network monitoring and analysis. Here are the primary capture modes explained with examples:
 
-### 1. Live NetFlow Capture and Conversion
+### 1. Live FluereFlow Capture and Conversion
 Capture NetFlow data in real-time from a specified network interface using the `online` subcommand. 
 ```sh
 fluere online -i eth0 -d 1000 -t 600000 -I 1800000 -v 1
@@ -24,7 +24,7 @@ Capture network packets in pcap format from a specified network interface using 
 fluere pcap -i eth0 -d 1000
 ```
 
-### 4. Live Fluereflow Capture and Conversion
+### 4. Live Fluereflow Capture and Conversion(TUI)
 Capture Fluereflow data in real-time with Terminal User Interface (TUI) feedback from a specified network interface using the `live` subcommand.
 ```sh
 fluere live -i eth0 -d 1000 -t 600000 -I 1800000 -v 1
