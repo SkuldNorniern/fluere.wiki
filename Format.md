@@ -94,7 +94,7 @@ The following fields represent counters for specific TCP flags encountered durin
 - **`urg_cnt: u32`**: URG flag counter.
 - **`ece_cnt: u32`**: ECE flag counter.
 - **`cwr_cnt: u32`**: CWR flag counter.
-- **`ns_cnt: u32`**: NS flag counter (Deprecated as per `RFC 3540`, moved to Historic state).
+- **`ns_cnt : u32`**: NS flag counter (Deprecated as per `RFC 3540`, moved to Historic state).
 
 ### Protocol and Service Type
 
