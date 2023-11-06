@@ -61,7 +61,7 @@ In this structure:
 
 ## Official Plugins
 - [SkuldNorniern/reportgen.fluere](https://github.com/SkuldNorniern/reportgen.fluere): Generate Detailed Connection Info Live, (at a .txt file)
-- [SkuldNorniern/datadog.fluere](https://github.com/SkuldNorniern/datadog.fluere):datadog metrics plugin,  
+- [SkuldNorniern/datadog.fluere](https://github.com/SkuldNorniern/datadog.fluere): datadog metrics plugin,  
 
 ## Conclusion
 
