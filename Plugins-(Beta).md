@@ -7,7 +7,7 @@ Fluere offers a plugin system that allows users to extend its functionality acco
 
 ## How to Use It
 
-Using plugins in Fluere is a straightforward process. Plugins are managed through the `fluere.toml` configuration file, which is located at `/.config/fluere/fluere.toml`. In this file, you can specify which plugins to enable, provide extra arguments, or specify a path if the plugin is not hosted on GitHub.
+Using plugins in Fluere is a straightforward process. Plugins are managed through the `fluere.toml` configuration file, which is located at `/.config/fluere/fluere.toml``/Library/Application Support/fluere/fluere.toml`/`\AppData\Roaming\fluere\fluere.toml`A. In this file, you can specify which plugins to enable, provide extra arguments, or specify a path if the plugin is not hosted on GitHub.
 
 Here is an example of how to configure plugins in the `fluere.toml` file:
 
