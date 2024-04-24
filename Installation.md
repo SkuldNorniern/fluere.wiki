@@ -42,8 +42,6 @@ This guide provides step-by-step instructions on how to install Fluere on differ
 
 
 ## MacOS
-### Prerequisites
-- OR [homebrew](https://brew.sh/) Installed on your system. 
 
 ### Installation Methods
 
@@ -55,6 +53,7 @@ This guide provides step-by-step instructions on how to install Fluere on differ
    ```
 
 2. **Using brew**:
+    - [homebrew](https://brew.sh/) Installed on your system. 
     ```sh
     brew tap SkuldNorniern/fluere
     brew install fluere
