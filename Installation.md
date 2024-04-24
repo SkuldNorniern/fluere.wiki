@@ -5,12 +5,12 @@ This guide provides step-by-step instructions on how to install Fluere on differ
 ## Windows
 
 ### Prerequisites
-- Ensure that you have [Rust](https://www.rust-lang.org/tools/install) installed on your system.
 - Install [`npcap`](https://nmap.org/npcap/) in `winpcap` compatible mode. You can find the installation instructions on the official [npcap website](https://nmap.org/npcap/).
 
 ### Installation Methods
 
 1. **Using Cargo**:
+   - Ensure that you have [Rust](https://www.rust-lang.org/tools/install) installed on your system.
    Open your command prompt and run the following command:
    ```sh
    cargo install fluere
@@ -24,12 +24,12 @@ This guide provides step-by-step instructions on how to install Fluere on differ
 ## Linux
 
 ### Prerequisites
-- Ensure that you have [Rust](https://www.rust-lang.org/tools/install) installed on your system.
 - Install [`libpcap`](https://www.tcpdump.org/) library. You can find the installation instructions for different distributions on the official [libpcap website](https://www.tcpdump.org/).
 
 ### Installation Methods
 
 1. **Using Cargo**:
+   - Ensure that you have [Rust](https://www.rust-lang.org/tools/install) installed on your system.
    Open your terminal and run the following command:
    ```sh
    cargo install fluere
@@ -43,12 +43,12 @@ This guide provides step-by-step instructions on how to install Fluere on differ
 
 ## MacOS
 ### Prerequisites
-- Ensure that you have [Rust](https://www.rust-lang.org/tools/install) installed on your system. 
 - OR [homebrew](https://brew.sh/) Installed on your system. 
 
 ### Installation Methods
 
 1. **Using Cargo**:
+   - Ensure that you have [Rust](https://www.rust-lang.org/tools/install) installed on your system.
    Open your terminal and run the following command:
    ```sh
    cargo install fluere
