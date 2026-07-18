@@ -28,6 +28,18 @@ Encountering issues while using Fluere? This troubleshooting guide is here to he
 
 **Solution**: Ensure that the network interface is active and that the capture duration (`-d` or `--duration`) is set to a sufficient time to capture data. You might also want to check the network traffic to ensure there is data to capture.
 
+### Issue: TCP traffic not appearing (mid-stream captures)
+**Symptoms**: Offline conversion of a pcap runs cleanly, real TCP traffic is visible in the file (e.g. in Wireshark), but no flow shows up for it in the output CSV.
+
+**Cause**: Fluere only opens a TCP flow when it observes the connection's SYN packet. If the capture starts after the handshake already happened (rotated capture, capture-filter started late, etc.), that conversation is never counted. UDP and other protocols don't have this restriction — they open a flow on the first packet seen.
+
+**Solution**: Capture from before the connection starts, or use a capture that includes the SYN. See [Parsing](Parsing#known-limitations) for detail.
+
+### Issue: Wrong/empty addresses on non-Ethernet captures
+**Symptoms**: `0.0.0.0` source/destination addresses in the output for a pcap taken on a "any"/cooked interface or a raw-IP tunnel interface.
+
+**Solution**: Update to the latest Fluere — linktype-aware parsing (added mid-2026) fixes this for Ethernet, Linux SLL, and raw-IP (both modern and legacy DLT numbering) captures. If it persists, the capture may use an unrecognized linktype; open an issue with `capinfos <file>` output.
+
 ## 4. General Troubleshooting Tips
 
 - **Check the Command Syntax**: Ensure that you are using the correct command syntax and options. Refer to the [Usage Guide](Usage) for detailed information on command-line options and examples.
