@@ -16,7 +16,7 @@ Fluere reads the actual link-layer type from the pcap file / live capture (`pcap
 
 ## Known limitations
 
-- **TCP flows require a captured SYN to open.** If a capture starts mid-stream (no SYN seen for a TCP conversation), that traffic is silently not counted as a flow. This matches the current design but is a real limitation for mid-stream/rotated captures — see [Troubleshooting](Troubleshooting#tcp-traffic-not-appearing-mid-stream-captures).
+- **TCP flows no longer require a captured SYN to open** (fixed in `fluereflow` 0.4.0, matching NetFlow v9/IPFIX/sFlow behavior). A flow opens on the first packet of a 5-tuple; if no SYN was observed for it, the record is flagged `mid_stream: true` — see [Format](Format#capture-context).
 - **Byte counts include full captured frame length**, including link-layer and any tunnel encapsulation overhead — not just the IP payload.
 - **ARP, ICMP, ICMPv6, and undecoded-GRE flows use synthetic port numbers** for flow-key differentiation (e.g. ICMPv6 type/code as pseudo src/dst port) since these protocols have no real ports. This is intentional, not a bug.
 - **Application-layer fields listed above are classification only** — they inform `UdpAppHint`-style tagging inside the parser but are not yet exposed as FluereRecord columns. See [Format](Format) for what's actually recorded.

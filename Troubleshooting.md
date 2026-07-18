@@ -28,12 +28,12 @@ Encountering issues while using Fluere? This troubleshooting guide is here to he
 
 **Solution**: Ensure that the network interface is active and that the capture duration (`-d` or `--duration`) is set to a sufficient time to capture data. You might also want to check the network traffic to ensure there is data to capture.
 
-### Issue: TCP traffic not appearing (mid-stream captures)
-**Symptoms**: Offline conversion of a pcap runs cleanly, real TCP traffic is visible in the file (e.g. in Wireshark), but no flow shows up for it in the output CSV.
+### Issue: Mid-stream TCP flows are missing counters from before the capture started
+**Symptoms**: A flow appears in the output CSV with `mid_stream=1`, but `d_pkts`/`d_octets`/etc. look low compared to what Wireshark shows for the full conversation.
 
-**Cause**: Fluere only opens a TCP flow when it observes the connection's SYN packet. If the capture starts after the handshake already happened (rotated capture, capture-filter started late, etc.), that conversation is never counted. UDP and other protocols don't have this restriction — they open a flow on the first packet seen.
+**Cause**: The capture started after the connection's SYN (rotated capture, capture-filter started late, etc.), so fluere only counts packets it actually saw. Since `fluereflow` 0.4.0, these flows are still opened and counted (previously they were silently dropped) but are flagged with `mid_stream=1` so they can be told apart from flows that saw the full handshake — see [Format](Format#capture-context).
 
-**Solution**: Capture from before the connection starts, or use a capture that includes the SYN. See [Parsing](Parsing#known-limitations) for detail.
+**Solution**: Capture from before the connection starts if you need a complete count. If you're on a version before 0.4.0, upgrade — mid-stream TCP traffic isn't dropped anymore.
 
 ### Issue: Wrong/empty addresses on non-Ethernet captures
 **Symptoms**: `0.0.0.0` source/destination addresses in the output for a pcap taken on a "any"/cooked interface or a raw-IP tunnel interface.

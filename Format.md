@@ -105,3 +105,10 @@ The following fields represent counters for specific TCP flags encountered durin
 27. **`tos: u8`**
     - **Description**: Type of service value, typically utilized for QoS (Quality of Service) classification.
     - **Type**: 8-bit unsigned integer.
+
+### Capture Context
+
+28. **`mid_stream: bool`**
+    - **Description**: `true` if a TCP flow was opened without observing its SYN packet (capture started after the handshake). Always `false` for non-TCP protocols and for TCP flows whose SYN was seen. CSV output encodes this as `0`/`1`.
+    - **Type**: Boolean.
+    - **Added in**: `fluereflow` 0.4.0. Prior versions dropped mid-stream TCP traffic entirely instead of flagging it — see [Parsing](Parsing#known-limitations).
