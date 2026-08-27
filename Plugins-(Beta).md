@@ -13,7 +13,8 @@ Plugins are managed through a configuration file in your config directory:
 
 Fluere reads `fluere.tav` if present, otherwise `fluere.toml`. A fresh install
 gets a `fluere.tav`; an existing `fluere.toml` keeps working and is never
-replaced.
+replaced. See [Configuration](Configuration) for the fields and for how the
+path is resolved under `sudo`.
 
 ```tavra
 plugins = {

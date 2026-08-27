@@ -39,8 +39,10 @@ Live interface                  pcap file
 - [Installation](Installation) for prerequisites and packages.
 - [Usage](Usage) for the commands and their options.
 - [Format](Format) for what a flow record contains and what each field means.
+- [Configuration](Configuration) for the config file and where it lives.
 - [Parsing](Parsing) for protocol coverage and known limitations.
 - [Plugins](Plugins-(Beta)) for writing something that consumes flows.
+- [Architecture](Architecture) for how a packet becomes a flow record.
 - [Migrating from 0.7](Migrating-from-0.7) if you have scripts or plugins
   built against an earlier release.
 
