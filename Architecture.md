@@ -86,6 +86,10 @@ Endpoints are a typed enum rather than two port fields, because protocols
 without ports used to borrow them: ICMP put type and code there, IPsec split its
 SPI across them. Now each has its own variant and its own column.
 
+Traffic with no IP protocol number is keyed on its EtherType for the same
+reason. ARP was keyed as IP protocol 4 — IANA's number for IP-in-IP — as a
+marker, which meant the two shared a key whenever they shared addresses.
+
 Traffic that shares addresses and ports but arrived on a different VLAN, tunnel,
 GRE key, MPLS label, PPPoE session or IPsec association is a different flow.
 Separate segments reuse the same private ranges, so keying on addresses alone

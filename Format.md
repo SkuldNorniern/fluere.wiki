@@ -38,7 +38,7 @@ addresses alone would put two tenants' traffic in one record.
 | `ip_version` | `4` or `6`. Saves consumers parsing the address to find out. |
 | `protocol` | Readable name: `tcp`, `udp`, `icmp`, `icmpv6`, `sctp`, `esp`, `ah`, `gre`, `arp`, and so on. Empty for protocols with no well-known name. |
 | `prot` | IANA protocol number. Empty for traffic that has no IP protocol number; see the ARP note below. |
-| `ethertype` | EtherType, as `0x0806`. Populated only for traffic that is not IP; the address family already says it otherwise. |
+| `ethertype` | EtherType, as `0x0806`. Populated only for traffic that is not IP, which is also what identifies such a flow; the address family already says it otherwise. |
 
 ### Endpoints
 
@@ -170,11 +170,18 @@ identical. Without them such traffic would share one record.
 
 ## Notes
 
-### ARP no longer claims to be IP-in-IP
+### Traffic with no IP protocol number
 
 ARP used to report `prot = 4`, IANA's number for IP-in-IP, purely as a marker to
 give it its own flow bucket. It now reports `protocol = arp`, an empty `prot`,
-and `ethertype = 0x0806`.
+and `ethertype = 0x0806`, and the EtherType is what the flow is keyed on — so an
+ARP flow and a real IP-in-IP flow between the same pair of addresses no longer
+share a record.
+
+The same holds for any frame whose EtherType fluere does not recognise: `prot`
+is empty and `ethertype` names it. Earlier versions filled `prot` with the low
+byte of the EtherType, which occasionally landed on a real protocol number and
+printed a `protocol` name to match.
 
 ### Byte counts and truncation
 
