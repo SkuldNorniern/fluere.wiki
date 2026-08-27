@@ -89,20 +89,52 @@ function plugin.process_data(record)
 end
 ```
 
-Field names match the CSV columns. See [Format](Format) for what each one means. `record.schema_version` says which field set you are holding, so a plugin
+Field names match the CSV columns. See [Format](Format) for what each one means.
+
+#### Fields that do not apply are absent
+
+A field a flow does not have is `nil`, not `0` and not `""`. ARP has no ports,
+a non-IP flow has no TTL, an untagged flow has no VLAN, a tunnel without an RFC
+2890 key has no `tunnel_id`. Zero is a real value in most of these — a GRE key
+of 0 is a key, MPLS label 0 is IPv4 Explicit NULL — so reporting absence as zero
+made the two indistinguishable.
+
+Guard the fields that can be absent:
+
+```lua
+function plugin.process_data(record)
+  local port = record.src_port or "-"
+  local ttl = record.min_ttl or "-"
+  print(record.protocol, record.source, port, ttl)
+end
+```
+
+`string.format` with `%d` errors on `nil`, which is the usual way this shows up.
+A plugin that errors is reported and skipped for that flow; the capture keeps
+running.
+
+These are the fields that can be absent: `src_port`, `dst_port`, `icmp_type`,
+`icmp_code`, `spi`, `gre_protocol`, `prot`, `ethertype`, `fwd_min_pkt`,
+`fwd_max_pkt`, `rev_min_pkt`, `rev_max_pkt`, `min_ttl`, `max_ttl`, `end_reason`,
+`paths`, `vlan`, `encap`, `tunnel_id`, `tunnel_endpoints`.
+
+#### Schema versions
+
+`record.schema_version` says which field set you are holding, so a plugin
 can branch rather than guess:
 
 | Version | Field set |
 |---|---|
 | 1 | The original flat record. |
 | 2 | Added `vlan`, `encap`, `tunnel_id`, `tunnel_endpoints`. |
-| 3 | The FluereFlow record: per-direction counters with derived totals, nanosecond timestamps, `start_state` in place of `mid_stream`, plus `end_reason`, `ecn`, `truncated` and the endpoint columns. `tos` is gone, having been `dscp` shifted; `dscp` is reported directly. |
+| 3 | The FluereFlow record: per-direction counters with derived totals, nanosecond timestamps, `start_state` in place of `mid_stream`, plus `end_reason`, `ecn`, `truncated`, `path_count`, `paths` and the endpoint columns. `tos` is gone, having been `dscp` shifted; `dscp` is reported directly. Fields that do not apply are absent rather than zero. |
 
 A plugin written against an older version should check:
 
 ```lua
 if record.schema_version >= 3 then
-  -- start_state, end_reason, per-direction counters
+  -- start_state, end_reason, per-direction counters, and fields that
+  -- can be nil
 end
 ```
 
