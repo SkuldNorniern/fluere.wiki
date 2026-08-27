@@ -44,6 +44,9 @@ fluere devices
 
 ### Retired command names
 
+See [Migrating from 0.7](Migrating-from-0.7) for everything else that changed.
+
+
 `online`, `live`, `pcap` and `offline` still work as hidden commands and map
 onto the same modes, so existing scripts keep running:
 

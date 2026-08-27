@@ -143,6 +143,19 @@ A TCP flow ends once both directions have sent a FIN, or on a RST, or on the idl
 timeout. A single FIN is a half-close: the other side may still be sending, and
 that traffic belongs to the same conversation.
 
+### Where the flow was seen
+
+| Field | Description |
+|---|---|
+| `path_count` | How many endpoints the flow arrived from. `1` means it never moved. |
+| `paths` | Endpoints beyond the one the key names, semicolon-separated as `address:port`. Empty when the flow never moved. |
+
+A flow's key names where it opened. Traffic can continue from somewhere else and
+still belong to the same flow: a QUIC connection migrates when its client
+changes network, and a NAT rebinding moves the port beneath it. These say where
+it went. The list is capped at four endpoints; `path_count` keeps counting past
+that.
+
 ### What separated this flow
 
 | Field | Description |

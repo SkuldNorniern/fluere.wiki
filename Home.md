@@ -1,35 +1,67 @@
-# Welcome to the Fluere Wiki
+# Fluere
 
-## Introduction
+Fluere is a cross-platform packet capture and network flow analysis engine
+written in Rust. It turns live traffic or a pcap file into FluereFlow, its own
+bidirectional flow representation.
 
-Welcome to the official wiki of Fluere, a powerful and versatile tool designed for network monitoring and analysis. Developed with the Rust programming language, Fluere is capable of capturing network packets in pcap format and converting them into NetFlow-like data, providing a comprehensive view of network traffic. Whether you are a network administrator, a researcher, or a cybersecurity enthusiast, Fluere offers a robust solution to monitor and analyze network traffic with ease.
+FluereFlow is not NetFlow. Fluere is not a NetFlow collector or exporter. The
+model is shaped around what a passive capture can actually observe, which means
+it records things NetFlow has no field for: the VLAN or tunnel a flow arrived
+on, whether a capture started partway through a connection, how much of each
+packet the snaplen let through, and the endpoints a connection moved between.
 
-## Features
+```text
+Live interface                  pcap file
+      |                             |
+      +--------------+--------------+
+                     |
+                     v
+                  paccel                 packet decode
+                     |
+                     v
+            PacketObservation            one decode per packet
+                     |
+                     +----------- ParserState
+                     |               fragment reassembly
+                     |               QUIC connection identity
+                     v
+                FlowEngine               keying, aggregation, expiry
+                     |
+                     v
+              FluereFlow::Flow
+                  /       \
+                 v         v
+               CSV       Plugins
+```
 
-- **Cross-Platform Support**: Runs seamlessly on Windows, macOS, and Linux.
-- **Packet Capture and Conversion**: Captures network packets in pcap format and converts them into NetFlow data, offering a detailed view of network activities.
-- **Live and Offline Data Capture**: Supports live capture of NetFlow data, catering to a wide range of use cases.
-- **Terminal User Interface (TUI)**: Provides a user-friendly terminal interface for live feedback during live capture.
-- **Customizable Command Line Arguments**: Offers a range of command-line arguments to tailor the tool to your specific needs.
+## Where to start
 
-## Getting Started
+- [Installation](Installation) for prerequisites and packages.
+- [Usage](Usage) for the commands and their options.
+- [Format](Format) for what a flow record contains and what each field means.
+- [Parsing](Parsing) for protocol coverage and known limitations.
+- [Plugins](Plugins-(Beta)) for writing something that consumes flows.
+- [Migrating from 0.7](Migrating-from-0.7) if you have scripts or plugins
+  built against an earlier release.
 
-### Installation
+## What it does
 
-Before you begin using Fluere, ensure that you have the necessary prerequisites installed on your system. Follow our [Installation Guide](Installation) for step-by-step instructions to get Fluere up and running.
+Captures from an interface or reads a pcap file, and writes flow records as CSV
+or hands them to plugins.
 
-### Usage
+A flow is one conversation. Fluere keys it on the addresses, ports and protocol
+of the first packet it saw, plus the VLAN and tunnel that carried it. That last
+part matters more than it sounds: separate VLANs and tunnels reuse the same
+private address ranges, so keying on addresses alone puts unrelated traffic in
+one record.
 
-Fluere is equipped with a variety of features that cater to different network monitoring and analysis needs. Visit our [Usage Guide](Usage) to learn how to utilize Fluere to its fullest potential, and also check out the [FluereFlow Format](Format) page to learn about the fields that are provided! including examples of common use cases and explanations of command-line arguments. See [Packet Parsing](Parsing) for protocol coverage and known limitations.
+Stateful protocol handling is part of the engine rather than bolted on. A
+fragmented datagram stays one flow even though only its first fragment carries
+ports. A QUIC connection that migrates to a new address stays one flow, because
+its Connection ID says which connection it belongs to.
 
-## Community and Contributions
+## Support
 
-Fluere is an open-source project, and we welcome contributions from the community. If you are interested in contributing to the project, please check out our [Contribution Guide] for guidelines and best practices.
-
-## Support and Contact
-
-If you encounter any issues or have questions about Fluere, feel free to reach out to us. Visit our [Support and Contact] page for more information on how to get in touch with the team.
-
-## License
-
-Fluere is licensed under the Apache-2.0 license. For more details, please refer to the [License](https://github.com/SkuldNorniern/fluere/blob/main/LICENSE) page.
+Fluere is open source under Apache-2.0. Report problems at
+[the issue tracker](https://github.com/SkuldNorniern/fluere/issues), and see
+[Troubleshooting](Troubleshooting) first for the common ones.
