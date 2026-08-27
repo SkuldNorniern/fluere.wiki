@@ -157,6 +157,13 @@ columns.
 Values arrive as their natural Lua types. Numbers are numbers, so arithmetic
 works without `tonumber()`. In 0.7 every value was a string.
 
+Fields that do not apply to a flow are now `nil` rather than `0` or `""`. ARP
+has no ports, a non-IP flow has no TTL, an untagged flow has no VLAN. This is
+the change most likely to break a 0.7 plugin: `string.format` with `%d` errors
+on `nil`. Guard with `record.src_port or 0`, and see
+[Plugins](Plugins-\(Beta\)#fields-that-do-not-apply-are-absent) for the full
+list of fields that can be absent.
+
 A plugin that needs to support both:
 
 ```lua
