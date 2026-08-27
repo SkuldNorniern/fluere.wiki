@@ -1,60 +1,83 @@
-# Installation Guide
+# Installation
 
-This guide provides step-by-step instructions on how to install Fluere on different operating systems. Before you begin the installation process, ensure that you have met all the prerequisites.
+Fluere needs a packet capture library from the system, and permission to use it.
+Both are per-platform; the build itself is the same everywhere.
 
-## Windows
+## Requirements
 
-### Prerequisites
-- Install [`npcap`](https://nmap.org/npcap/) in `winpcap` compatible mode. You can find the installation instructions on the official [npcap website](https://nmap.org/npcap/).
+- Rust 1.85 or newer. Fluere is on the 2024 edition, so an older toolchain will
+  not build it. `rustup update` if `cargo build` complains about the edition.
+- A packet capture library: libpcap on Linux and macOS, Npcap on Windows.
 
-### Installation Methods
+## Building from source
 
-1. **Using Cargo**:
-   - Ensure that you have [Rust](https://www.rust-lang.org/tools/install) installed on your system.
-   Open your command prompt and run the following command:
-   ```sh
-   cargo install fluere
-   ```
-   
-2. **Using Setup File**:
-   - Visit the [Releases page](https://github.com/SkuldNorniern/fluere/releases) on the project's GitHub repository.
-   - Download the latest setup file for Windows.
-   - Follow the on-screen instructions to complete the installation.
+The current release depends on [paccel](https://github.com/SkuldNorniern/paccel)
+from git, so build from the repository rather than `cargo install`:
+
+```sh
+git clone https://github.com/SkuldNorniern/fluere.git
+cd fluere
+cargo build --release
+```
+
+The binary lands in `target/release/fluere`.
+
+`cargo install fluere` installs the last release published to crates.io, which
+is older than this documentation describes.
 
 ## Linux
 
-### Prerequisites
-- Install [`libpcap`](https://www.tcpdump.org/) library. You can find the installation instructions for different distributions on the official [libpcap website](https://www.tcpdump.org/).
+Install libpcap and its headers:
 
-### Installation Methods
+```sh
+sudo apt install libpcap-dev        # Debian, Ubuntu
+sudo dnf install libpcap-devel      # Fedora, RHEL
+sudo pacman -S libpcap              # Arch
+```
 
-1. **Using Cargo**:
-   - Ensure that you have [Rust](https://www.rust-lang.org/tools/install) installed on your system.
-   Open your terminal and run the following command:
-   ```sh
-   cargo install fluere
-   ```
+Capturing from an interface needs privileges. Either run under `sudo`, or grant
+the binary the capabilities it needs and skip sudo entirely:
 
-2. **Using Release Files**:
-   - Visit the [Releases page](https://github.com/SkuldNorniern/fluere/releases) on the project's GitHub repository.
-   - Download the latest release file compatible with your operating system and distribution.
-   - Follow the installation instructions provided on the release page to complete the installation.
+```sh
+sudo setcap cap_net_raw,cap_net_admin=eip target/release/fluere
+```
 
+Reading a pcap file needs no privileges at all.
 
-## MacOS
+Under `sudo`, Fluere reads the invoking user's config and plugin cache rather
+than root's. See [Configuration](Configuration).
 
-### Installation Methods
+## macOS
 
-1. **Using Cargo**:
-   - Ensure that you have [Rust](https://www.rust-lang.org/tools/install) installed on your system.
-   Open your terminal and run the following command:
-   ```sh
-   cargo install fluere
-   ```
+libpcap ships with the system, so there is nothing to install for it.
 
-2. **Using brew**:
-    - Ensure that you have [homebrew](https://brew.sh/) Installed on your system. 
-    ```sh
-    brew tap SkuldNorniern/fluere
-    brew install fluere
-    ```
+```sh
+brew tap SkuldNorniern/fluere
+brew install fluere
+```
+
+The tap installs the last published release. For the current source, build as
+above.
+
+Capturing needs `sudo`, or read access to the `/dev/bpf*` devices.
+
+## Windows
+
+Install [Npcap](https://nmap.org/npcap/) in WinPcap-compatible mode — Fluere
+links against the WinPcap-compatible API, and an Npcap installed without that
+option will not be found.
+
+Then build from source as above, or take a build from the
+[Releases page](https://github.com/SkuldNorniern/fluere/releases).
+
+Capturing needs an administrator command prompt.
+
+## Checking it works
+
+```sh
+fluere devices
+```
+
+This lists the interfaces Fluere can see. An empty list, or a permissions
+error, means the capture library or the privileges are not in place yet — see
+[Troubleshooting](Troubleshooting).

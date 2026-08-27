@@ -40,6 +40,55 @@ Encountering issues while using Fluere? This troubleshooting guide is here to he
 
 **Solution**: Update to the latest Fluere — linktype-aware parsing (added mid-2026) fixes this for Ethernet, Linux SLL, and raw-IP (both modern and legacy DLT numbering) captures. If it persists, the capture may use an unrecognized linktype; open an issue with `capinfos <file>` output.
 
+### Issue: Plugins do nothing under sudo
+
+**Symptoms**: Plugins run for `fluere convert` but not for `sudo fluere capture`,
+or the log says a configured plugin was not found.
+
+**Cause**: Older versions looked for the config under root's home when run with
+`sudo`, which is not where you edited it.
+
+**Solution**: Update. Fluere now resolves the invoking user's home from the
+passwd database and reads their config and plugin cache. If it persists, run
+with `-v 3` and check which path the startup log reports.
+
+### Issue: A config change had no effect
+
+**Symptoms**: Edits to `fluere.toml` are ignored.
+
+**Cause**: `fluere.tav` takes precedence, and a fresh install writes one. If
+both exist, the `.toml` is never read.
+
+**Solution**: Edit the `.tav`, or delete it to fall back to the `.toml`. See
+[Configuration](Configuration).
+
+### Issue: One flow where two were expected, or the reverse
+
+**Symptoms**: Traffic between the same pair of addresses appears split across
+several records, or unrelated traffic is merged into one.
+
+**Cause**: A flow is keyed on more than addresses and ports. Traffic on a
+different VLAN, tunnel, GRE key, MPLS label, PPPoE session or IPsec SPI is a
+different flow by design, because separate segments reuse the same private
+ranges.
+
+**Solution**: Check the `vlan`, `encap`, `tunnel_id` and `spi` columns — they
+say what separated the records. Going the other way, a QUIC connection that
+changed address stays one flow, with the new endpoints in `paths`. See
+[Format](Format#what-separated-this-flow).
+
+### Issue: Byte counts do not match Wireshark
+
+**Symptoms**: `frame_octets` differs from what Wireshark reports for the same
+conversation.
+
+**Cause**: Fluere counts each packet's wire length, including link-layer and
+tunnel framing. Wireshark columns often show an IP or payload length instead.
+Truncation by a short snaplen does not reduce the count, because the wire length
+is in the capture header regardless.
+
+**Solution**: Compare against Wireshark's frame length, not the payload length.
+
 ## 4. General Troubleshooting Tips
 
 - **Check the Command Syntax**: Ensure that you are using the correct command syntax and options. Refer to the [Usage Guide](Usage) for detailed information on command-line options and examples.
