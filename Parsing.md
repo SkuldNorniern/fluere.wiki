@@ -16,8 +16,10 @@ Fluere reads the actual link-layer type from the pcap file / live capture (`pcap
 
 ## Known limitations
 
-- **TCP flows no longer require a captured SYN to open** (fixed in `fluereflow` 0.4.0, matching NetFlow v9/IPFIX/sFlow behavior). A flow opens on the first packet of a 5-tuple; if no SYN was observed for it, the record is flagged `mid_stream: true` — see [Format](Format#capture-context).
-- **Byte counts include full captured frame length**, including link-layer and any tunnel encapsulation overhead — not just the IP payload.
-- **ARP, ICMP, ICMPv6, and undecoded-GRE flows use synthetic port numbers** for flow-key differentiation (e.g. ICMPv6 type/code as pseudo src/dst port) since these protocols have no real ports. This is intentional, not a bug.
-- **Application-layer fields listed above are classification only** — they inform `UdpAppHint`-style tagging inside the parser but are not yet exposed as FluereRecord columns. See [Format](Format) for what's actually recorded.
+- **TCP flows do not require a captured SYN to open.** A flow opens on the first packet it sees; if no SYN was observed, `start_state` is `midstream` — see [Format](Format#capture-context).
+- **Byte counts use the frame's wire length**, including link-layer and any tunnel encapsulation overhead — not just the IP payload, and not the truncated length when a short snaplen cut the packet short.
+- **Protocols without ports no longer borrow the port fields.** ICMP reports `icmp_type`/`icmp_code`, IPsec reports `spi`, an undecoded GRE tunnel reports `gre_protocol`, and ARP reports none of them — each has a column of its own. See [Format](Format#endpoints).
+- **Flows are separated by more than the 5-tuple.** VLAN tag, tunnel and its identifier, GRE key, MPLS label, PPPoE session and IPsec SPI are all part of flow identity, because separate segments routinely reuse the same private addresses.
+- **IPv4 fragments are attributed to their datagram.** Only the first fragment carries the transport header; later fragments join the flow it opened rather than forming a portless one of their own. IPv6 fragments are not yet correlated — paccel does not expose the IPv6 fragment header's identification.
+- **Application-layer fields listed above are classification only** — they inform `UdpAppHint`-style tagging inside the parser but are not yet exposed as flow record fields. See [Format](Format) for what's actually recorded.
 - Any protocol not listed above is still counted correctly as a flow (IP/port/protocol/bytes) via generic TCP/UDP handling, just without protocol-specific detail — no known unsupported protocols are currently tracked as gaps.

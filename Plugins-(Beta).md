@@ -7,10 +7,32 @@ Fluere offers a plugin system that allows users to extend its functionality acco
 
 ## How to Use It
 
-Using plugins in Fluere is a straightforward process. Plugins are managed through the `fluere.toml` configuration file, which is located at `/.config/fluere/fluere.toml`or `/Library/Application Support/fluere/fluere.toml` or `\AppData\Roaming\fluere\fluere.toml`, which it is depends on your operating system. 
-In this file, you can specify which plugins to enable, provide extra arguments, or specify a path if the plugin is not hosted on GitHub.
+Plugins are managed through a configuration file in your config directory —
+`~/.config/fluere/` on Linux, `~/Library/Application Support/fluere/` on macOS,
+`%AppData%\Roaming\fluere\` on Windows.
 
-Here is an example of how to configure plugins in the `fluere.toml` file:
+Fluere reads `fluere.tav` if present, otherwise `fluere.toml`. A fresh install
+gets a `fluere.tav`; an existing `fluere.toml` keeps working and is never
+replaced.
+
+```tavra
+plugins = {
+    "SkuldNorniern/plugin.fluere" = {
+        enabled = false
+        path = "/home/user/dir/plugin.fluere"
+        extra_arguments = {
+            api_key = "-"
+            app_key = "-"
+        }
+    }
+
+    "SkuldNorniern/reportgen.fluere" = {
+        enabled = true
+    }
+}
+```
+
+The same thing in TOML:
 
 ```toml
 [plugins]
@@ -48,8 +70,52 @@ return plugin
 
 In this structure:
 - `plugin.init(config)`: This function is called when the plugin is initialized, and it receives the configuration parameters as an argument.
-- `plugin.process_data(data)`: This function is called to process data, with the data being passed as an argument.
+- `plugin.process_data(record)`: Called once per finished flow, with the flow record as a table.
 - `plugin.cleanup()`: This function is called when the plugin needs to clean up resources before exiting.
+
+### The flow record
+
+`process_data` receives one table per finished flow. Values arrive as their
+natural Lua types — numbers are numbers, so arithmetic works without
+`tonumber()`.
+
+```lua
+function plugin.process_data(record)
+  if record.packets > 1000 then
+    print(record.protocol, record.source, record.src_port,
+          record.destination, record.dst_port, record.frame_octets)
+  end
+end
+```
+
+Field names match the CSV columns — see [Format](Format) for what each one
+means. `record.schema_version` says which field set you are holding, so a plugin
+can branch rather than guess:
+
+| Version | Field set |
+|---|---|
+| 1 | The original flat record. |
+| 2 | Added `vlan`, `encap`, `tunnel_id`, `tunnel_endpoints`. |
+| 3 | The FluereFlow record: per-direction counters with derived totals, nanosecond timestamps, `start_state` in place of `mid_stream`, plus `end_reason`, `ecn`, `truncated` and the endpoint columns. `tos` is gone — it was `dscp` shifted, and `dscp` is reported directly. |
+
+A plugin written against an older version should check:
+
+```lua
+if record.schema_version >= 3 then
+  -- start_state, end_reason, per-direction counters
+end
+```
+
+### Runtimes
+
+Lua is the runtime available today. A plugin directory is claimed by the first
+runtime whose entry file it contains — `init.lua` for Lua — so adding another
+language does not change how plugins are configured.
+
+Fluere can be built without any plugin runtime at all
+(`--no-default-features`), which drops the Lua interpreter and its vendored C
+sources. Such a build reports that no runtime can load a configured plugin, and
+otherwise runs normally.
 
 ### Developing Your Plugin
 
@@ -58,7 +124,7 @@ In this structure:
 3. **Data Processing**: Implement the `plugin.process_data(data)` function to define how your plugin should process data.
 4. **Cleanup**: Implement the `plugin.cleanup()` function to clean up any resources used by your plugin before it exits.
 5. **Testing**: Test your plugin thoroughly to ensure it works correctly with Fluere.
-6. **Deployment**: Deploy your plugin to GitHub or another accessible location, and update the `fluere.toml` file to include your plugin configuration.
+6. **Deployment**: Deploy your plugin to GitHub or another accessible location, and add it to your `fluere.tav` (or `fluere.toml`) configuration.
 
 ## Official Plugins
 - [SkuldNorniern/reportgen.fluere](https://github.com/SkuldNorniern/reportgen.fluere): Generate Detailed Connection Info Live, (at a .txt file)

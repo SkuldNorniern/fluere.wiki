@@ -14,7 +14,7 @@ Encountering issues while using Fluere? This troubleshooting guide is here to he
 ### Issue: Network Interface Not Found
 **Symptoms**: Error messages indicating that the specified network interface cannot be found.
 
-**Solution**: Use the `-l` or `--list` command to list all available network interfaces and ensure that you are using the correct interface name.
+**Solution**: Run `fluere devices` to list all available network interfaces and ensure that you are using the correct interface name.
 
 ### Issue: Permission Denied
 **Symptoms**: Error messages indicating insufficient permissions to capture packets on the network interface.
@@ -29,9 +29,9 @@ Encountering issues while using Fluere? This troubleshooting guide is here to he
 **Solution**: Ensure that the network interface is active and that the capture duration (`-d` or `--duration`) is set to a sufficient time to capture data. You might also want to check the network traffic to ensure there is data to capture.
 
 ### Issue: Mid-stream TCP flows are missing counters from before the capture started
-**Symptoms**: A flow appears in the output CSV with `mid_stream=1`, but `d_pkts`/`d_octets`/etc. look low compared to what Wireshark shows for the full conversation.
+**Symptoms**: A flow appears in the output CSV with `start_state=midstream`, but `packets`/`frame_octets` look low compared to what Wireshark shows for the full conversation.
 
-**Cause**: The capture started after the connection's SYN (rotated capture, capture-filter started late, etc.), so fluere only counts packets it actually saw. Since `fluereflow` 0.4.0, these flows are still opened and counted (previously they were silently dropped) but are flagged with `mid_stream=1` so they can be told apart from flows that saw the full handshake — see [Format](Format#capture-context).
+**Cause**: The capture started after the connection's SYN (rotated capture, capture-filter started late, etc.), so fluere only counts packets it actually saw. These flows are opened and counted, and flagged `start_state=midstream` so they can be told apart from flows that saw the full handshake — see [Format](Format#capture-context).
 
 **Solution**: Capture from before the connection starts if you need a complete count. If you're on a version before 0.4.0, upgrade — mid-stream TCP traffic isn't dropped anymore.
 
