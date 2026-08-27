@@ -7,7 +7,7 @@ Fluere offers a plugin system that allows users to extend its functionality acco
 
 ## How to Use It
 
-Plugins are managed through a configuration file in your config directory —
+Plugins are managed through a configuration file in your config directory:
 `~/.config/fluere/` on Linux, `~/Library/Application Support/fluere/` on macOS,
 `%AppData%\Roaming\fluere\` on Windows.
 
@@ -76,7 +76,7 @@ In this structure:
 ### The flow record
 
 `process_data` receives one table per finished flow. Values arrive as their
-natural Lua types — numbers are numbers, so arithmetic works without
+natural Lua types. Numbers are numbers, so arithmetic works without
 `tonumber()`.
 
 ```lua
@@ -88,15 +88,14 @@ function plugin.process_data(record)
 end
 ```
 
-Field names match the CSV columns — see [Format](Format) for what each one
-means. `record.schema_version` says which field set you are holding, so a plugin
+Field names match the CSV columns. See [Format](Format) for what each one means. `record.schema_version` says which field set you are holding, so a plugin
 can branch rather than guess:
 
 | Version | Field set |
 |---|---|
 | 1 | The original flat record. |
 | 2 | Added `vlan`, `encap`, `tunnel_id`, `tunnel_endpoints`. |
-| 3 | The FluereFlow record: per-direction counters with derived totals, nanosecond timestamps, `start_state` in place of `mid_stream`, plus `end_reason`, `ecn`, `truncated` and the endpoint columns. `tos` is gone — it was `dscp` shifted, and `dscp` is reported directly. |
+| 3 | The FluereFlow record: per-direction counters with derived totals, nanosecond timestamps, `start_state` in place of `mid_stream`, plus `end_reason`, `ecn`, `truncated` and the endpoint columns. `tos` is gone, having been `dscp` shifted; `dscp` is reported directly. |
 
 A plugin written against an older version should check:
 
@@ -109,7 +108,7 @@ end
 ### Runtimes
 
 Lua is the runtime available today. A plugin directory is claimed by the first
-runtime whose entry file it contains — `init.lua` for Lua — so adding another
+runtime whose entry file it contains, `init.lua` for Lua, so adding another
 language does not change how plugins are configured.
 
 Fluere can be built without any plugin runtime at all

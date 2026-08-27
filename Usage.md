@@ -4,10 +4,10 @@ Fluere is designed to be a versatile tool for network monitoring and analysis, o
 
 ## Commands
 
-Three commands describe what fluere does. How a capture is presented — a
-terminal UI, or raw packets written to a pcap file — is a flag on `capture`
-rather than a command of its own, because those all capture the same way and
-differ only in what comes out.
+Three commands describe what fluere does. How a capture is presented, whether as
+a terminal UI or as raw packets written to a pcap file, is a flag on `capture`
+rather than a command of its own. They all capture the same way and differ only
+in what comes out.
 
 ### Capture live traffic
 

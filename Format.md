@@ -3,29 +3,29 @@
 FluereFlow is a record of one network conversation: when it happened, what each
 direction carried, and how much of it the capture actually saw.
 
-Two things about the shape are worth knowing before the field list.
+Two things about the shape will save you confusion later.
 
-**A flow is identified by its key, and measured by its record.** Addresses,
-ports, protocol, VLAN and tunnel identify *which* conversation this is. Counters,
-timestamps and sizes say what it *did*. Nothing appears in both.
+A flow is identified by its key and measured by its record. Addresses, ports,
+protocol, VLAN and tunnel say which conversation this is. Counters, timestamps
+and sizes say what it did. Nothing appears in both.
 
-**Totals are derived, not stored.** `packets` and `frame_octets` are the sum of
-the two directions, computed on demand. There is no stored total that can drift
-out of step with the per-direction counts.
+Totals are derived rather than stored. `packets` and `frame_octets` add the two
+directions on demand, so there is no stored total to drift out of step with the
+per-direction counts.
 
 ## What identifies a flow
 
 A flow is keyed by the addresses, ports and protocol of whichever packet fluere
-saw **first** for that conversation, plus the VLAN and tunnel it arrived on.
+saw first for that conversation, plus the VLAN and tunnel it arrived on.
 
 `source`/`destination`/`src_port`/`dst_port` always reflect that opening
-packet's direction — not necessarily "client" and "server". The `fwd_*` fields
+packet's direction, not necessarily "client" and "server". The `fwd_*` fields
 are the direction of that opening packet; `rev_*` is the other one.
 
 Traffic that shares addresses and ports but arrived on a different VLAN, tunnel,
-GRE key, MPLS label, PPPoE session or IPsec association is a **different flow**.
-Overlapping private address ranges in separate segments are normal, so keying on
-addresses alone would merge unrelated tenants into one record.
+GRE key, MPLS label, PPPoE session or IPsec association is a different flow.
+Separate segments reuse the same private ranges all the time, so keying on
+addresses alone would put two tenants' traffic in one record.
 
 ## Fields
 
@@ -37,7 +37,7 @@ addresses alone would merge unrelated tenants into one record.
 | `destination` | The other endpoint. |
 | `ip_version` | `4` or `6`. Saves consumers parsing the address to find out. |
 | `protocol` | Readable name: `tcp`, `udp`, `icmp`, `icmpv6`, `sctp`, `esp`, `ah`, `gre`, `arp`, and so on. Empty for protocols with no well-known name. |
-| `prot` | IANA protocol number. **Empty** for traffic that has no IP protocol number — see the ARP note below. |
+| `prot` | IANA protocol number. Empty for traffic that has no IP protocol number; see the ARP note below. |
 | `ethertype` | EtherType, as `0x0806`. Populated only for traffic that is not IP; the address family already says it otherwise. |
 
 ### Endpoints
@@ -49,13 +49,13 @@ means one thing in one row and something else in the next.
 | Field | Populated for | Description |
 |---|---|---|
 | `src_port` / `dst_port` | TCP, UDP, SCTP | Real transport ports. |
-| `icmp_type` / `icmp_code` | ICMP, ICMPv6 | Type and code of the flow's **first** packet. For an echo exchange that is the request. |
+| `icmp_type` / `icmp_code` | ICMP, ICMPv6 | Type and code of the flow's first packet. For an echo exchange that is the request. |
 | `spi` | ESP, AH | IPsec security parameter index, as `0xdeadbeef`. Identifies the association. |
 | `gre_protocol` | GRE | Protocol type the tunnel carried, when its inner flow could not be decoded. |
 
-An ICMP echo request and its reply are the two directions of **one** flow. Type
-and code identify the direction rather than an endpoint, so they are reported as
-a measurement, not used to key the flow.
+An ICMP echo request and its reply are the two directions of one flow. Type and
+code identify the direction rather than an endpoint, so they are reported as a
+measurement instead of being used to key the flow.
 
 IPsec associations are one-way by design: each direction of a tunnel has its own
 SPI and is therefore its own flow.
@@ -69,7 +69,7 @@ SPI and is therefore its own flow.
 | `fwd_packets` / `rev_packets` | Packets in the opening packet's direction, and the other. |
 | `fwd_octets` / `rev_octets` | Bytes for the same. |
 
-Each packet contributes its **wire length** — link-layer header, IP and transport
+Each packet contributes its wire length: link-layer header, IP and transport
 headers, and payload, including any tunnel framing. Not the IP payload alone.
 
 The wire length is used even when a short snaplen truncated the packet, so byte
@@ -95,7 +95,7 @@ actually had.
 | `rev_min_pkt` / `rev_max_pkt` | Same for the other direction. |
 
 Per direction, because a flow of small requests and large responses reports one
-blurred range otherwise. **Empty** when that direction carried no packets — a
+blurred range otherwise. Empty when that direction carried no packets, because a
 range with nothing behind it has no meaningful minimum.
 
 ### TTL
@@ -110,12 +110,12 @@ versions recorded `0` for every IPv6 flow, which read as a genuine measurement.
 ### TCP flag counters
 
 `fin_cnt`, `syn_cnt`, `rst_cnt`, `psh_cnt`, `ack_cnt`, `urg_cnt`, `ece_cnt`,
-`cwr_cnt`, `ns_cnt` — how many packets carried each flag, summed across both
+`cwr_cnt`, `ns_cnt`: how many packets carried each flag, summed across both
 directions. `0` for non-TCP flows.
 
 `ns_cnt` is deprecated per RFC 3540; expect `0` on real traffic.
 
-The record tracks these **per direction** internally, so a one-sided reset storm
+The record tracks these per direction internally, so a one-sided reset storm
 is distinguishable; the CSV reports the conversation total.
 
 ### Differentiated services
@@ -125,23 +125,23 @@ is distinguishable; the CSV reports the conversation total.
 | `dscp` | Differentiated services code point, six bits, from the opening packet. |
 | `ecn` | Explicit congestion notification, two bits, from the opening packet. |
 
-These replace the earlier `tos` column, which was `dscp << 2` — the same
-information, shifted, with the ECN bits discarded.
+These replace the earlier `tos` column, which was `dscp << 2`. Same information,
+shifted, with the ECN bits thrown away.
 
 ### Capture context
 
 | Field | Description |
 |---|---|
-| `start_state` | `synobserved` — a TCP handshake was seen. `midstream` — a TCP flow whose opening packets were never captured. `notapplicable` — a protocol with no handshake to miss. |
+| `start_state` | `synobserved`: a TCP handshake was seen. `midstream`: a TCP flow whose opening packets were never captured. `notapplicable`: a protocol with no handshake to miss. |
 | `end_reason` | `fin` (both directions closed), `rst`, `idletimeout`, `activetimeout`, `captureend`. |
 
 `start_state` replaces the earlier `mid_stream` boolean, which could not tell
 "the capture started partway through a connection" apart from "this protocol has
-no handshake" — both were `false`, which read as "the handshake was seen".
+no handshake". Both were `false`, which read as "the handshake was seen".
 
-A TCP flow ends when **both** directions have sent a FIN, or on a RST, or on the
-idle timeout. A single FIN is a half-close: the other side may still be sending,
-and that traffic belongs to the same conversation.
+A TCP flow ends once both directions have sent a FIN, or on a RST, or on the idle
+timeout. A single FIN is a half-close: the other side may still be sending, and
+that traffic belongs to the same conversation.
 
 ### What separated this flow
 
@@ -159,8 +159,8 @@ identical. Without them such traffic would share one record.
 
 ### ARP no longer claims to be IP-in-IP
 
-ARP used to report `prot = 4` — IANA's number for IP-in-IP — purely as a marker
-to give it its own flow bucket. It now reports `protocol = arp`, an empty `prot`,
+ARP used to report `prot = 4`, IANA's number for IP-in-IP, purely as a marker to
+give it its own flow bucket. It now reports `protocol = arp`, an empty `prot`,
 and `ethertype = 0x0806`.
 
 ### Byte counts and truncation
@@ -176,4 +176,4 @@ lengths. Any future NetFlow-style exporter would zero-fill these, as passive
 tools generally do.
 
 Application-layer protocols are decoded by paccel but not yet recorded as flow
-fields — see [Parsing](Parsing).
+fields. See [Parsing](Parsing).

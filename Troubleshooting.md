@@ -31,7 +31,7 @@ Encountering issues while using Fluere? This troubleshooting guide is here to he
 ### Issue: Mid-stream TCP flows are missing counters from before the capture started
 **Symptoms**: A flow appears in the output CSV with `start_state=midstream`, but `packets`/`frame_octets` look low compared to what Wireshark shows for the full conversation.
 
-**Cause**: The capture started after the connection's SYN (rotated capture, capture-filter started late, etc.), so fluere only counts packets it actually saw. These flows are opened and counted, and flagged `start_state=midstream` so they can be told apart from flows that saw the full handshake — see [Format](Format#capture-context).
+**Cause**: The capture started after the connection's SYN (rotated capture, capture-filter started late, etc.), so fluere only counts packets it actually saw. These flows are opened and counted, and flagged `start_state=midstream` so they can be told apart from flows that saw the full handshake. See [Format](Format#capture-context).
 
 **Solution**: Capture from before the connection starts if you need a complete count. If you're on a version before 0.4.0, upgrade — mid-stream TCP traffic isn't dropped anymore.
 
