@@ -1,7 +1,5 @@
 # Usage
 
-Fluere is designed to be a versatile tool for network monitoring and analysis, offering various capture modes and command-line options to customize your experience. This section guides you through the different capture modes and the command-line options that you can utilize to tailor Fluere to your specific needs.
-
 ## Commands
 
 Three commands describe what fluere does. How a capture is presented, whether as

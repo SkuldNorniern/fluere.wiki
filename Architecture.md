@@ -2,7 +2,7 @@
 
 How a packet becomes a flow record, and why the pieces are split where they
 are. This is for people modifying Fluere or diagnosing output they did not
-expect; [Format](Format) is enough to just consume the CSV.
+expect. To read the CSV, [Format](Format) is enough on its own.
 
 ## The path a packet takes
 
@@ -50,9 +50,9 @@ Every packet is decoded exactly once, into a `PacketObservation`: the flow key,
 the reverse key, timestamps, lengths, TCP flags, TTL, DSCP, and where the packet
 arrived from. Everything downstream reads that struct.
 
-The alternative — the engine reaching back into parsed layers as it needs them
-— is how the counting bugs in earlier versions happened, with two code paths
-disagreeing about what a packet was.
+The alternative, where the engine reaches back into the parsed layers as it
+needs them, is how the counting bugs in earlier versions happened: two code
+paths disagreeing about what a packet was.
 
 ## ParserState
 
@@ -87,7 +87,7 @@ without ports used to borrow them: ICMP put type and code there, IPsec split its
 SPI across them. Now each has its own variant and its own column.
 
 Traffic with no IP protocol number is keyed on its EtherType for the same
-reason. ARP was keyed as IP protocol 4 — IANA's number for IP-in-IP — as a
+reason. ARP was keyed as IP protocol 4, IANA's number for IP-in-IP, purely as a
 marker, which meant the two shared a key whenever they shared addresses.
 
 Traffic that shares addresses and ports but arrived on a different VLAN, tunnel,
@@ -108,9 +108,10 @@ Flows leave the engine in one of four ways: both directions sent a FIN, a RST
 arrived, the idle timeout passed, or the capture ended.
 
 The idle timeout is a deferred re-check rather than a scan. A flow is queued
-into a time bucket when it opens — one bucket is the idle timeout, capped at a
-second — and only ever re-queued by a sweep that finds it still alive. Packets do no expiry bookkeeping at all — a busy flow
-receiving a million packets touches the queue no more often than an idle one.
+into a time bucket when it opens, one bucket being the idle timeout capped at a
+second, and only ever re-queued by a sweep that finds it still alive. Packets do
+no expiry bookkeeping at all, so a busy flow receiving a million packets touches
+the queue no more often than an idle one.
 A sweep that finds a flow was touched since queueing pushes it to its real
 deadline instead of expiring it.
 
@@ -127,7 +128,7 @@ the flow early.
 There is no `Arc`, `Mutex`, or `Box<dyn>` in the flow path. The engine is owned
 by one task and finished flows are moved out of it by value; plugins receive
 flows over a channel. Flow records are `Copy`, which is why `paths` is a
-fixed-size array rather than a `Vec` — the endpoint list is capped at four, and
+fixed-size array rather than a `Vec`. The endpoint list is capped at four;
 `path_count` keeps counting past the cap.
 
 ## Plugins

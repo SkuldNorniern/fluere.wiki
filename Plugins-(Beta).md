@@ -1,11 +1,14 @@
-# Working with Fluere Plugins 
-**Currently Beta! Use it with Caution**
+# Plugins
+
+**Beta.** The interface is still moving; expect it to change.
 ***
 
 
-Fluere offers a plugin system that allows users to extend its functionality according to their specific needs. This guide will walk you through how to use existing plugins and develop new ones for Fluere.
+A plugin receives every finished flow and does what it likes with it: write a
+report, push metrics somewhere, alert on a pattern. Fluere itself only writes
+CSV.
 
-## How to Use It
+## Configuring plugins
 
 Plugins are managed through a configuration file in your config directory:
 `~/.config/fluere/` on Linux, `~/Library/Application Support/fluere/` on macOS,
@@ -47,9 +50,11 @@ In the above configuration:
 - The `extra_arguments` field allows you to pass additional parameters to the plugin.
 - If the plugin is not hosted on GitHub, specify the `path` field to point to the location of the plugin files.
 
-## How to Develop a Fluere Plugin
+## Writing a plugin
 
-Developing a plugin for Fluere involves creating a Lua script with specific functions that Fluere can call during its operation. Here is the basic structure of a Fluere plugin:
+A plugin is a Lua script defining three functions. Fluere calls them in this
+order: `init` once at startup, `process_data` once per finished flow, `cleanup`
+on shutdown.
 
 ```lua
 local plugin = {}
@@ -69,10 +74,9 @@ end
 return plugin
 ```
 
-In this structure:
-- `plugin.init(config)`: This function is called when the plugin is initialized, and it receives the configuration parameters as an argument.
-- `plugin.process_data(record)`: Called once per finished flow, with the flow record as a table.
-- `plugin.cleanup()`: This function is called when the plugin needs to clean up resources before exiting.
+`init` receives the `extra_arguments` from the config file as a table.
+`process_data` receives one flow. `cleanup` runs before the process exits, after
+the last flow has been handed over, so it is the place to close files.
 
 ### The flow record
 
@@ -149,21 +153,12 @@ Fluere can be built without any plugin runtime at all
 sources. Such a build reports that no runtime can load a configured plugin, and
 otherwise runs normally.
 
-### Developing Your Plugin
+### Publishing
 
-1. **Setup**: Create a new Lua file and define the plugin structure as shown above.
-2. **Initialization**: Implement the `plugin.init(config)` function to initialize your plugin with the necessary configuration.
-3. **Data Processing**: Implement the `plugin.process_data(data)` function to define how your plugin should process data.
-4. **Cleanup**: Implement the `plugin.cleanup()` function to clean up any resources used by your plugin before it exits.
-5. **Testing**: Test your plugin thoroughly to ensure it works correctly with Fluere.
-6. **Deployment**: Deploy your plugin to GitHub or another accessible location, and add it to your `fluere.tav` (or `fluere.toml`) configuration.
+Put the plugin in a GitHub repository and name it `user/repo` in the config, or
+point `path` at a local directory while you are still working on it. Fluere
+caches fetched plugins under `~/.cache/fluere`.
 
-## Official Plugins
+## Published plugins
 - [SkuldNorniern/reportgen.fluere](https://github.com/SkuldNorniern/reportgen.fluere): Generate Detailed Connection Info Live, (at a .txt file)
 - [SkuldNorniern/datadog.fluere](https://github.com/SkuldNorniern/datadog.fluere): datadog metrics plugin,  
-
-## Conclusion
-
-Plugins are a powerful way to extend the functionality of Fluere, allowing for customized network monitoring and analysis solutions. Whether you are using existing plugins or developing your own, the plugin system provides a flexible framework to enhance Fluere's capabilities.
-
-Feel free to explore the world of Fluere plugins and contribute to the community by developing and sharing your plugins!
