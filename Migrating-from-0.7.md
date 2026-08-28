@@ -176,6 +176,20 @@ function plugin.process_data(record)
 end
 ```
 
+## New columns
+
+`captured_octets` and `truncated` were added, so the CSV is 48 columns rather
+than 46. `captured_octets` is what the capture actually stored against
+`frame_octets`, which stays the wire length; `truncated` is 1 when a short
+snaplen cut any packet in the flow.
+
+A parser that reads columns by name is unaffected. One reading by position is
+not: both columns sit immediately after `frame_octets`.
+
+`dscp`, `ecn` and `ip_version` are now empty for traffic with no IP header
+rather than reporting 0 and 4. `paths` entries carry the direction that moved,
+as `rev:203.0.113.77:60000`.
+
 ## Version numbers
 
 Four things version independently, which is deliberate:

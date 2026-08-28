@@ -107,6 +107,27 @@ is in the capture header regardless.
 
 **Solution**: Compare against Wireshark's frame length, not the payload length.
 
+### A capture ignored --duration
+
+**Symptoms**: On a quiet interface, fluere ran well past the duration it was
+given.
+
+**Cause**: Before 0.8 the duration was only checked after a packet arrived and
+parsed, so nothing arriving meant nothing to check it against.
+
+**Solution**: Update. The duration is checked before each read now, and the
+read waits 250 ms at a time.
+
+### A conversion produced partial output and said it succeeded
+
+**Symptoms**: A CSV with fewer flows than the capture holds, exit status 0.
+
+**Cause**: Before 0.8 any read error was read as end of file, so a damaged or
+truncated capture ended the conversion quietly.
+
+**Solution**: Update. A read failure is now reported and the exit status is
+non-zero. `capinfos` on the file will usually say what is wrong with it.
+
 ## If none of that helps
 
 Run again with `-v 3`. The trace log says which linktype the capture reported,

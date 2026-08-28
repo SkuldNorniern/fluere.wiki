@@ -118,9 +118,33 @@ A plugin that errors is reported and skipped for that flow; the capture keeps
 running.
 
 These are the fields that can be absent: `src_port`, `dst_port`, `icmp_type`,
-`icmp_code`, `spi`, `gre_protocol`, `prot`, `ethertype`, `fwd_min_pkt`,
-`fwd_max_pkt`, `rev_min_pkt`, `rev_max_pkt`, `min_ttl`, `max_ttl`, `end_reason`,
-`paths`, `vlan`, `encap`, `tunnel_id`, `tunnel_endpoints`.
+`icmp_code`, `spi`, `gre_protocol`, `prot`, `ethertype`, `ip_version`, `dscp`,
+`ecn`, `fwd_min_pkt`, `fwd_max_pkt`, `rev_min_pkt`, `rev_max_pkt`, `min_ttl`,
+`max_ttl`, `end_reason`, `paths`, `vlan`, `encap`, `tunnel_id`,
+`tunnel_endpoints`.
+
+### Plugins are trusted code
+
+A plugin runs inside the fluere process with that process's permissions. Lua
+plugins get the standard library, so a plugin can read and write files, and all
+Lua plugins share one interpreter state. Under `sudo` that is all happening as
+root.
+
+This is not a sandbox. Installing a plugin is running its code. See
+[the security policy](https://github.com/SkuldNorniern/fluere/blob/main/SECURITY.md).
+
+### A slow plugin does not slow the capture
+
+Finished flows go to the plugins through a queue holding 1024 of them. If the
+plugins fall behind and it fills, flows are dropped rather than made to wait.
+
+Capture is the thing with a deadline. Blocking on a plugin backs up into the
+packet loop, and a kernel with nowhere to put packets discards them, which
+loses data for every consumer instead of one plugin's copy. Fluere warns the
+first time it drops one, and reports the total at shutdown.
+
+If a plugin needs every flow, make it hand the work off quickly rather than
+doing it inside `process_data`.
 
 #### Schema versions
 
@@ -131,7 +155,7 @@ can branch rather than guess:
 |---|---|
 | 1 | The original flat record. |
 | 2 | Added `vlan`, `encap`, `tunnel_id`, `tunnel_endpoints`. |
-| 3 | The FluereFlow record: per-direction counters with derived totals, nanosecond timestamps, `start_state` in place of `mid_stream`, plus `end_reason`, `ecn`, `truncated`, `path_count`, `paths` and the endpoint columns. `tos` is gone, having been `dscp` shifted; `dscp` is reported directly. Fields that do not apply are absent rather than zero. |
+| 3 | The FluereFlow record: per-direction counters with derived totals, nanosecond timestamps, `start_state` in place of `mid_stream`, plus `end_reason`, `ecn`, `truncated`, `path_count`, `paths` and the endpoint columns. `tos` is gone, having been `dscp` shifted; `dscp` is reported directly. Fields that do not apply are absent rather than zero. Each entry in `paths` carries the direction that moved. |
 
 A plugin written against an older version should check:
 

@@ -4,6 +4,23 @@ How a packet becomes a flow record, and why the pieces are split where they
 are. This is for people modifying Fluere or diagnosing output they did not
 expect. To read the CSV, [Format](Format) is enough on its own.
 
+## Reading a capture
+
+Live capture, the TUI, pcap conversion and raw pcap writing all read packets
+through one function that says which of four things happened: a packet, a
+timeout with nothing in it, end of file, or a failure the capture cannot
+continue past.
+
+They used to each interpret libpcap's `Result` themselves, and each did it
+differently. Live capture retried on every error, so a permanent failure became
+a busy loop and `--duration` was only checked after a packet arrived, meaning an
+idle interface ran forever. Raw pcap writing treated a routine timeout as fatal.
+Conversion treated a read failure as end of file, so a damaged capture produced
+partial output and reported success.
+
+Both stop conditions, the duration and a key press in the TUI, are checked
+before the read rather than after it.
+
 ## The path a packet takes
 
 ```text
@@ -119,6 +136,18 @@ Earlier versions queued per packet, which grew the structure with traffic rather
 than with flow count. On a 400k-packet capture that was the difference between
 121 MB and 9.2 MB.
 
+The engine's clock is the latest packet time it has seen, not the current
+packet's. Merged captures and multi-queue interfaces deliver out of order, and a
+packet from further ahead would otherwise expire a flow whose own next packet
+has simply not been handed over yet. That flow's later packets would then open a
+second flow. Expiry runs against the latest time seen, held back by an allowance
+for lateness: one second, or half the idle timeout when that is shorter.
+
+Skew larger than the allowance can still expire a flow early. Holding expiry
+back further than the timeout would mean the timeout no longer says when a flow
+ends, so this is where the line is. Sort a capture by timestamp if it is that
+badly ordered.
+
 A single FIN is a half-close: the other direction may still be sending, and that
 traffic is part of the same conversation. Only both closing, or a reset, ends
 the flow early.
@@ -135,9 +164,16 @@ fixed-size array rather than a `Vec`. The endpoint list is capped at four;
 
 Plugins run behind a runtime abstraction: today a Lua runtime, with the shape in
 place for WASM without changing the plugin-facing side. They receive flows
-through a channel, so a slow or broken plugin cannot stall the capture. A
-plugin that errors is reported and skipped rather than ending the run: losing a
-capture to a bad plugin script is worse than losing the plugin.
+through a queue of 1024, and a full queue drops the flow rather than waiting.
+Blocking there backs up into the packet loop, and a kernel with nowhere to put
+packets discards them, which loses data for every consumer instead of one
+plugin's copy. Dropped flows are counted and reported at shutdown.
+
+A plugin that errors is reported and skipped rather than ending the run: losing
+a capture to a bad plugin script is worse than losing the plugin.
+
+Plugins are trusted code. They run in this process with its permissions, and
+there is no sandbox.
 
 Shutdown drains the engine first, then closes the plugin channel and waits, so
 plugins see every flow including those still open when the capture ended.

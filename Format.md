@@ -35,7 +35,7 @@ addresses alone would put two tenants' traffic in one record.
 |---|---|
 | `source` | Address of the endpoint that sent the opening packet. IPv4 or IPv6. |
 | `destination` | The other endpoint. |
-| `ip_version` | `4` or `6`. Saves consumers parsing the address to find out. |
+| `ip_version` | `4` or `6`. Empty for traffic that is not IP. ARP addresses are IPv4 addresses, so reading the family off them used to say 4 for a packet with no IP header at all. |
 | `protocol` | Readable name: `tcp`, `udp`, `icmp`, `icmpv6`, `sctp`, `esp`, `ah`, `gre`, `arp`, and so on. Empty for protocols with no well-known name. |
 | `prot` | IANA protocol number. Empty for traffic that has no IP protocol number; see the ARP note below. |
 | `ethertype` | EtherType, as `0x0806`. Populated only for traffic that is not IP, which is also what identifies such a flow; the address family already says it otherwise. |
@@ -65,7 +65,9 @@ SPI and is therefore its own flow.
 | Field | Description |
 |---|---|
 | `packets` | Packets in both directions. Equals `fwd_packets + rev_packets`. |
-| `frame_octets` | Bytes in both directions. Equals `fwd_octets + rev_octets`. |
+| `frame_octets` | Bytes in both directions, at wire length. Equals `fwd_octets + rev_octets`. |
+| `captured_octets` | Bytes the capture actually kept. Lower than `frame_octets` when a short snaplen cut packets. |
+| `truncated` | `1` if any packet in the flow was cut by the snaplen, `0` otherwise. |
 | `fwd_packets` / `rev_packets` | Packets in the opening packet's direction, and the other. |
 | `fwd_octets` / `rev_octets` | Bytes for the same. |
 
@@ -122,11 +124,15 @@ is distinguishable; the CSV reports the conversation total.
 
 | Field | Description |
 |---|---|
-| `dscp` | Differentiated services code point, six bits, from the opening packet. |
-| `ecn` | Explicit congestion notification, two bits, from the opening packet. |
+| `dscp` | Differentiated services code point, six bits, from the opening packet. Empty for traffic with no IP header. |
+| `ecn` | Explicit congestion notification, two bits, from the opening packet. Empty on the same terms. |
 
 These replace the earlier `tos` column, which was `dscp << 2`. Same information,
 shifted, with the ECN bits thrown away.
+
+Empty means no IP header to read them from, which is not the same as a code
+point of 0. A tunnel whose payload could not be decoded is keyed on its own
+outer header, so it reports that header's values.
 
 ### Capture context
 
@@ -148,7 +154,7 @@ that traffic belongs to the same conversation.
 | Field | Description |
 |---|---|
 | `path_count` | How many endpoints the flow arrived from. `1` means it never moved. |
-| `paths` | Endpoints beyond the one the key names, semicolon-separated as `address:port`. Empty when the flow never moved. |
+| `paths` | Endpoints beyond the one the key names, semicolon-separated as `direction:address:port`, e.g. `rev:203.0.113.77:60000`. Direction is `fwd` or `rev`, saying which side moved. Empty when the flow never moved. |
 
 A flow's key names where it opened. Traffic can continue from somewhere else and
 still belong to the same flow: a QUIC connection migrates when its client
@@ -192,8 +198,13 @@ printed a `protocol` name to match.
 
 ### Byte counts and truncation
 
-The record tracks captured bytes and a truncation flag alongside the wire
-length. Plugins see `truncated`; the CSV currently reports wire length only.
+`frame_octets` is the wire length and does not shrink when a short snaplen cuts
+a packet, because the wire length is in the capture header either way.
+`captured_octets` is what was actually stored, and `truncated` says whether the
+two differ for any packet in the flow.
+
+Both are what a capture with `--snaplen` set produces, and they are the pair to
+check before trusting payload-derived analysis of such a capture.
 
 ### What is not recorded
 
