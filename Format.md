@@ -156,6 +156,13 @@ changes network, and a NAT rebinding moves the port beneath it. These say where
 it went. The list is capped at four endpoints; `path_count` keeps counting past
 that.
 
+A connection is only followed within the VLAN and tunnel it opened on. A
+Connection ID says which connection a packet belongs to, not which segment it is
+on, and two tenants can carry the same ID — through a replayed capture, or a
+mirror that sees both copies of one connection. Following it across the boundary
+would merge their traffic, which is what keying on the segment exists to
+prevent. Traffic bearing a known ID on a different segment is its own flow.
+
 ### What separated this flow
 
 | Field | Description |
