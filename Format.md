@@ -159,8 +159,13 @@ that traffic belongs to the same conversation.
 A flow's key names where it opened. Traffic can continue from somewhere else and
 still belong to the same flow: a QUIC connection migrates when its client
 changes network, and a NAT rebinding moves the port beneath it. These say where
-it went. The list is capped at four endpoints; `path_count` keeps counting past
-that.
+it went, and which side moved.
+
+The list holds four endpoints. `path_count` keeps counting past that, and past
+the fourth it counts moves rather than distinct endpoints: a flow alternating
+between two endpoints that are not in the list has nothing to be compared
+against, so each alternation counts again. Settling on one endpoint counts once.
+Up to four moves the count and the list agree exactly.
 
 A connection is only followed within the VLAN and tunnel it opened on. A
 Connection ID says which connection a packet belongs to, not which segment it is
